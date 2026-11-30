@@ -1,5 +1,3 @@
-def hello := "world"
-
 namespace PVsNp
 
 /-- A finite word over an alphabet. The alphabet is intended to be finite. -/
@@ -10,9 +8,9 @@ abbrev Language (Alphabet : Type) := Word Alphabet → Prop
 
 /--
 A deterministic decider in this file's abstract costed model.
-`timeBound n` is its declared worst-case running-time bound on inputs of
-length `n`. This module specifies the cost interface; it does not implement
-or verify a Turing-machine evaluator.
+`timeBound n` is a cost annotation for inputs of length `n`; this module does
+not connect that annotation to an evaluator or verify it against a
+Turing-machine execution. A concrete machine model is needed for that.
 -/
 structure Decider (Alphabet : Type) where
   accepts : Word Alphabet → Bool
@@ -27,22 +25,23 @@ def Decides {Alphabet : Type} (machine : Decider Alphabet)
     (language : Language Alphabet) : Prop :=
   ∀ input, machine.accepts input = true ↔ language input
 
-/-- Membership in P: a polynomial-time deterministic decider exists. -/
+/-- In this abstract interface, a polynomially bounded deterministic decider exists. -/
 def IsP {Alphabet : Type} (language : Language Alphabet) : Prop :=
   ∃ machine : Decider Alphabet,
     Decides machine language ∧ PolynomiallyBounded machine.timeBound
 
 /--
-A polynomial-time certificate verifier. Its time bound is measured against
-the combined length of the instance and certificate.
+An abstract certificate verifier. Its cost annotation is intended to be a
+worst-case bound measured against the combined length of the instance and
+certificate; this file does not verify the annotation against execution.
 -/
 structure Verifier (Alphabet : Type) where
   accepts : Word Alphabet → Word Alphabet → Bool
   timeBound : Nat → Nat
 
 /--
-Membership in NP via certificates: there is a polynomial-time verifier and
-polynomially bounded certificates for exactly the yes-instances.
+In this abstract interface, a polynomially bounded verifier accepts some
+polynomially bounded certificate exactly for the yes-instances.
 -/
 def IsNP {Alphabet : Type} (language : Language Alphabet) : Prop :=
   ∃ verifier : Verifier Alphabet,
