@@ -34,6 +34,42 @@ theorem isP_iff_exists_poly_dtime {Alphabet : Type}
   · rintro ⟨c, k, machine, hdecides, htime⟩
     exact ⟨machine, hdecides, c, k, htime⟩
 
+/--
+This is a consequence of the abstract interface, not a result about standard
+complexity classes. `Decider.accepts` is an unrestricted Lean function and its
+cost annotation is independent of execution, so classical logic can install
+the language's characteristic function as a constant-cost decider.
+-/
+theorem abstract_isP_of_any_language {Alphabet : Type}
+    (language : Language Alphabet) : IsP language := by
+  classical
+  let machine : Decider Alphabet :=
+    { accepts := fun input => if language input then true else false
+      timeBound := fun _ => 0 }
+  refine ⟨machine, ?_, ?_⟩
+  · intro input
+    simp [machine]
+  · exact ⟨0, 0, by
+      intro n
+      simp [machine]⟩
+
+/-- Any NP language is in abstract `P` for the same modeling reason; this is
+not a proof of the open standard `NP ⊆ P` question. -/
+theorem abstract_np_subset_p {Alphabet : Type} (language : Language Alphabet) :
+    IsNP language → IsP language := by
+  intro _
+  exact abstract_isP_of_any_language language
+
+/-- In the abstract cost-annotated definitions, `P = NP` collapses because
+`abstract_isP_of_any_language` makes every language lie in `P`. This theorem is
+not the standard P-vs-NP result. -/
+theorem abstract_p_equals_np {Alphabet : Type} : PEqualsNP (Alphabet := Alphabet) := by
+  intro language
+  constructor
+  · exact p_subset_np language
+  · intro _
+    exact abstract_isP_of_any_language language
+
 /-- Polynomial bounds are closed under composition. -/
 theorem polynomiallyBounded_comp {f g : Nat → Nat}
     (hf : PolynomiallyBounded f) (hg : PolynomiallyBounded g) :
