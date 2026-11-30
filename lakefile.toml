@@ -1,0 +1,10 @@
+name = "p-vs-np"
+version = "0.1.0"
+defaultTargets = ["p-vs-np"]
+
+[[lean_lib]]
+name = "PVsNp"
+
+[[lean_exe]]
+name = "p-vs-np"
+root = "Main"
